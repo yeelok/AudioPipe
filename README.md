@@ -5,7 +5,7 @@ Low-latency, bit-transparent audio link: **Windows PC → macOS** over your LAN
 into the **AudioPipe** output device; hear it on the Mac as an **AudioPipe** input
 ("microphone") that any app — Zoom, OBS, QuickTime — can select.
 
-**Status:** the macOS receive side is built and validated (end-to-end clean, 11/11
+**Status:** the macOS receive side is built and validated (end-to-end clean, 14/14
 unit tests, a 20-minute soak with zero drops). The Windows sender builds and runs
 locally; the **real two-machine link**, the **≤20 ms wired-latency** check, and the
 **2-hour soak** are the open acceptance items — see [Status & roadmap](#status--roadmap).
@@ -123,7 +123,7 @@ For incremental testing before the driver is built, the sender can capture your
 - AOO transport on both halves; the macOS receiver is end-to-end clean at the
   default `latency_ms=50` for **48 kHz and 44.1 kHz** sources — AOO resamples, so
   the old sample-rate-mismatch dropout is gone.
-- 11/11 unit tests (macOS and Windows/MSVC); a 20-minute on-Mac soak with **0
+- 14/14 unit tests on macOS (11/11 on Windows/MSVC when last run there); a 20-minute on-Mac soak with **0
   over/underruns** and a rock-steady measured device rate.
 - The Windows sender builds and streams **overflow-free** to a local listener.
 
