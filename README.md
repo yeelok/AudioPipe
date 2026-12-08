@@ -10,6 +10,26 @@ unit tests, a 20-minute soak with zero drops). The Windows sender builds and run
 locally; the **real two-machine link**, the **≤20 ms wired-latency** check, and the
 **2-hour soak** are the open acceptance items — see [Status & roadmap](#status--roadmap).
 
+## Engineering highlights
+
+- **Replaced my own transport with a library when it was the better call.** The first
+  version had a hand-built packet codec, jitter buffer, PI drift controller and libsoxr
+  resampler. It assumed 48 kHz everywhere, so a common 44.1 kHz Windows device caused
+  constant dropouts. Rather than grow a full resampling and clock-sync layer, I moved to
+  [AOO](https://git.iem.at/aoo/aoo) (the engine behind SonoBus) and deleted four modules.
+  Both 48 kHz and 44.1 kHz sources now play clean.
+- **Root-caused glitches to the other machine.** The receiver's `block xrun` turned out to be
+  the *sender's* send queue overflowing in bursts (AOO's 25 ms default). A buffer setting
+  fixed it; no library fork was needed.
+- **Built to run unattended.** Auto-start on both sides (launchd job, Windows Service),
+  heartbeat logs with peak levels, size-rotated log files, self-healing on stream stalls.
+- **Tested off the real hardware.** Catch2 unit tests (including an in-process
+  `AooSource → AooSink` loopback), an offline pipeline check that injects loss, reordering
+  and drift into a real WAV, and a 20-minute soak with zero over/underruns.
+
+Details and the reasoning behind each: [docs/DESIGN.md](docs/DESIGN.md) (appendix: AOO
+migration & findings).
+
 ## How it works
 
 The send/receive engine is the [**AOO**](https://git.iem.at/aoo/aoo) (Audio over
@@ -120,3 +140,13 @@ For incremental testing before the driver is built, the sender can capture your
 Requirements, architecture, design decisions (the AOO migration, the block-xrun
 fix, the latency analysis), and acceptance criteria all live in one place:
 [docs/DESIGN.md](docs/DESIGN.md).
+
+## Credits & licenses
+
+- `driver-mac/` is a customized fork of [BlackHole](https://github.com/ExistentialAudio/BlackHole)
+  by Existential Audio, licensed under **GPL-3.0** ([driver-mac/LICENSE](driver-mac/LICENSE)).
+- `driver-win/` holds build and install scripts for a fork of
+  [Virtual-Audio-Driver](https://github.com/VirtualDrivers/Virtual-Audio-Driver) (MIT). Its
+  source is cloned at build time and is not part of this repository.
+- [AOO](https://git.iem.at/aoo/aoo) (BSD), [nlohmann/json](https://github.com/nlohmann/json)
+  (MIT) and [Catch2](https://github.com/catchorg/Catch2) (BSL-1.0) are fetched at configure time.
